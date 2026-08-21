@@ -79,7 +79,7 @@ function findParts() {
   const m = document.getElementById("fModel").value;
   const y = document.getElementById("fYear").value;
   const e = document.getElementById("fEngine").value;
-  if (!b || !m) { alert(lang === "ar" ? "اختر الماركة والموديل" : "Choisissez marque et modèle"); return; }
+  if (!b || !m) { toast(lang === "ar" ? "اختر الماركة والموديل" : "Choisissez marque et modèle"); return; }
   currentVehicle = `${b} ${m} ${y} ${e}`.trim();
   const matched = PRODUCTS.filter(p => p.compat.some(c => c.includes(b) || c.includes(m) || c.includes("جميع")));
   const list = matched.length ? matched : PRODUCTS.slice(0, 4);
@@ -146,11 +146,19 @@ function askWA(id) {
 }
 
 // ---- Cart ----
+function toast(msg) {
+  let t = document.getElementById("toast");
+  if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; document.body.appendChild(t); }
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove("show"), 2200);
+}
 function addToCart(id) {
   const p = PRODUCTS.find(x => x.id === id);
   cart.push(p);
   updateCartCount();
-  alert(lang === "ar" ? "تمت الإضافة للسلة" : "Ajouté au panier");
+  toast(lang === "ar" ? "تمت الإضافة للسلة" : "Ajouté au panier");
 }
 function updateCartCount() { document.getElementById("cartCount").textContent = cart.length; }
 function openCart() {
@@ -172,7 +180,7 @@ function closeCart() {
   document.getElementById("cartOverlay").classList.remove("open");
 }
 function sendCartWA() {
-  if (!cart.length) { alert(lang === "ar" ? "السلة فارغة" : "Panier vide"); return; }
+  if (!cart.length) { toast(lang === "ar" ? "السلة فارغة" : "Panier vide"); return; }
   let msg = lang === "ar" ? "طلب قطع غيار:\n" : "Demande de pièces:\n";
   cart.forEach((p, i) => { msg += `${i + 1}. ${p.name} | ${lang === "ar" ? "المرجع" : "Réf"}: ${p.ref} | ${p.price}\n`; });
   if (currentVehicle) msg += `\nالسيارة: ${currentVehicle}`;
