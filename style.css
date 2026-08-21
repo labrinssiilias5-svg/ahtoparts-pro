@@ -5,7 +5,7 @@ body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; line-height: 1.6; col
 
 /* Header */
 .header { background: #15152a; padding: 12px 0; position: sticky; top: 0; z-index: 200; border-bottom: 2px solid #ff6b00; }
-.header-inner { display: flex; align-items: center; justify-content: space-between; }
+.header-inner { display: flex; align-items: center; justify-content: space-between; position: relative; }
 .logo { display: flex; align-items: center; gap: 10px; }
 .logo-icon { font-size: 26px; }
 .logo h1 { font-size: 20px; color: #ff6b00; }
@@ -94,9 +94,11 @@ body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; line-height: 1.6; col
 /* Mobile */
 @media (max-width: 768px) {
   .menu-toggle { display: block; }
-  .nav { display: none; position: absolute; top: 100%; left: 0; right: 0; background: #15152a; flex-direction: column; padding: 15px; border-bottom: 2px solid #ff6b00; }
+  .nav { display: none; position: absolute; top: 100%; left: 0; right: 0; width: 100%; background: #15152a; flex-direction: column; padding: 15px; border-bottom: 2px solid #ff6b00; z-index: 210; }
   .nav.open { display: flex; }
+  .nav a, .nav button { width: 100%; text-align: center; }
   .hero h2 { font-size: 26px; }
   .finder-grid { grid-template-columns: 1fr; }
   .cart-sidebar { width: 100%; right: -100%; }
+  .float-wa { bottom: 15px; left: 15px; width: 50px; height: 50px; font-size: 24px; }
 }
