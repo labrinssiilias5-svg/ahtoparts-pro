@@ -99,9 +99,9 @@ function renderProducts(list) {
       <div class="card-img"><img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.parentNode.innerHTML='${p.imgFallback||'🔧'}'"></div>
       <div class="card-body">
         <h3>${p.name}</h3>
-        <div class="card-meta">${lang === "ar" ? "المرجع" : "Réf"}: <span class="card-ref">${p.ref}</span></div>
+        <div class="card-meta">${lang === "ar" ? "Aftermarket Reference" : "Réf Aftermarket"}: <span class="card-ref">${p.ref}</span></div>
         <div class="card-meta">${lang === "ar" ? "الماركة" : "Marque"}: ${p.brand}</div>
-        <div class="card-meta">${lang === "ar" ? "متوافق مع" : "Compatible"}: ${p.compat.join("، ")}</div>
+        <div class="card-meta">${lang === "ar" ? "متوافق مع (تجريبي)" : "Compatible (démo)"}: ${p.compat.join("، ")}</div>
         ${p.stock ? `<div class="card-meta" style="color:var(--green)">${p.stock}</div>` : ""}
         <div class="card-price">${p.price}</div>
         <button class="card-btn" onclick="openDetails('${p.id}')">${lang === "ar" ? "تفاصيل" : "Détails"}</button>
@@ -121,10 +121,10 @@ function openDetails(id) {
   document.getElementById("modalImg").innerHTML = `<img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.parentNode.textContent='${p.imgFallback||'🔧'}'">`;
   document.getElementById("modalName").textContent = p.name;
   document.getElementById("modalMeta").innerHTML = `
-    <div>${lang === "ar" ? "المرجع" : "Réf"}: <b>${p.ref}</b></div>
+    <div>${lang === "ar" ? "Aftermarket Reference" : "Réf Aftermarket"}: <b>${p.ref}</b></div>
     <div>${lang === "ar" ? "الماركة" : "Marque"}: <b>${p.brand}</b></div>
     <div>${lang === "ar" ? "التصنيف" : "Catégorie"}: ${p.cat}</div>
-    <div>${lang === "ar" ? "متوافق مع" : "Compatible"}: ${p.compat.join("، ")}</div>
+    <div>${lang === "ar" ? "متوافق مع (تجريبي)" : "Compatible (démo)"}: ${p.compat.join("، ")}</div>
     ${p.stock ? `<div style="color:var(--green)">${p.stock}</div>` : ""}
     <div class="card-price">${p.price}</div>`;
   document.getElementById("modalDesc").textContent = p.desc || (lang === "ar" ? "قطعة عالية الجودة. (بيانات تجريبية)." : "Pièce de qualité. (données de démo).");
