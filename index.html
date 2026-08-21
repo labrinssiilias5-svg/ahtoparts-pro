@@ -3,8 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AutoParts Pro — قطع وإكسسوارات السيارات | DEMO</title>
-<meta name="description" content="متجر قطع غيار وإكسسوارات السيارات - ابحث عن قطع سيارتك بسهولة. DEMO">
+<title>AutoParts Pro — قطع وإكسسوارات السيارات | Taza, Maroc</title>
+<meta name="description" content="AutoParts Pro: قطع غيار وإكسسوارات سيارات أصلية بأفضل الأسعار في تازة. ابحث عن قطع سيارتك (ماركة/موديل/سنة/محرك) واطلب عبر WhatsApp.">
+<meta name="keywords" content="قطع غيار سيارات, auto parts, Taza, Morocco, pièces auto, Renault, Peugeot, Dacia">
+<meta name="author" content="AutoParts Pro">
+<meta property="og:title" content="AutoParts Pro — قطع وإكسسوارات السيارات">
+<meta property="og:description" content="ابحث عن قطع سيارتك بسهولة واطلب عبر WhatsApp. تازة، المغرب.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_MA">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,7 +21,7 @@
     <div class="logo">
       <span class="logo-icon">⚙️</span>
       <div>
-        <h1>AutoParts Pro</h1>
+        <h1>AutoParts Pro <span class="demo-badge">DEMO</span></h1>
         <span class="tagline">قطع غيار أصلية بأفضل الأسعار</span>
       </div>
     </div>
@@ -29,7 +35,7 @@
       <button class="lang-btn" id="langBtn">FR</button>
       <button class="cart-btn" id="cartBtn">🛒 <span id="cartCount">0</span></button>
     </nav>
-    <button class="menu-toggle" id="menuToggle">☰</button>
+    <button class="menu-toggle" id="menuToggle" aria-label="القائمة">☰</button>
   </div>
 </header>
 
@@ -39,7 +45,7 @@
     <h2 data-ar="أفضل قطع الغيار وإكسسوارات السيارات" data-fr="Pièces auto et accessoires">أفضل قطع الغيار وإكسسوارات السيارات</h2>
     <p data-ar="توصيل سريع، جودة مضمونة، وأسعار منافسة." data-fr="Livraison rapide, qualité garantie, prix compétitifs.">توصيل سريع، جودة مضمونة، وأسعار منافسة.</p>
     <div class="hero-search">
-      <input type="text" id="quickSearch" placeholder="ابحث باسم القطعة أو المرجع..." data-ar-ph="ابحث باسم القطعة أو المرجع..." data-fr-ph="Rechercher par nom ou référence...">
+      <input type="text" id="quickSearch" placeholder="ابحث باسم القطعة أو المرجع..." data-ar-ph="ابحث باسم القطعة أو المرجع..." data-fr-ph="Rechercher par nom ou référence..." aria-label="بحث سريع">
       <button id="quickSearchBtn" data-ar="بحث" data-fr="Chercher">بحث</button>
     </div>
   </div>
@@ -50,10 +56,10 @@
   <div class="container">
     <h2 class="section-title" data-ar="ابحث عن قطع سيارتك" data-fr="Trouvez les pièces de votre voiture">ابحث عن قطع سيارتك</h2>
     <div class="finder-grid">
-      <select id="fBrand"><option value="">الماركة</option></select>
-      <select id="fModel"><option value="">الموديل</option></select>
-      <select id="fYear"><option value="">سنة الصنع</option></select>
-      <select id="fEngine"><option value="">نوع المحرك</option></select>
+      <select id="fBrand" aria-label="الماركة"><option value="">الماركة</option></select>
+      <select id="fModel" aria-label="الموديل"><option value="">الموديل</option></select>
+      <select id="fYear" aria-label="سنة الصنع"><option value="">سنة الصنع</option></select>
+      <select id="fEngine" aria-label="نوع المحرك"><option value="">نوع المحرك</option></select>
       <button class="btn" id="findBtn" data-ar="عرض القطع المتوافقة" data-fr="Voir les pièces">عرض القطع المتوافقة</button>
     </div>
     <p class="finder-note" id="finderNote"></p>
@@ -64,6 +70,14 @@
 <section id="products" class="section section-alt">
   <div class="container">
     <h2 class="section-title" data-ar="المنتجات" data-fr="Produits">المنتجات</h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:24px">
+      <select id="filterCat" aria-label="التصنيف" style="padding:10px 12px;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:10px">
+        <option value="">كل التصنيفات</option>
+      </select>
+      <select id="filterBrand" aria-label="الماركة" style="padding:10px 12px;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:10px">
+        <option value="">كل الماركات</option>
+      </select>
+    </div>
     <div class="grid" id="productsGrid"></div>
   </div>
 </section>
@@ -112,11 +126,27 @@
 
 <!-- Cart Sidebar -->
 <div class="cart-sidebar" id="cartSidebar">
-  <div class="cart-header"><h3 data-ar="سلة الطلب" data-fr="Panier">سلة الطلب</h3><button id="cartClose">✕</button></div>
+  <div class="cart-header"><h3 data-ar="سلة الطلب" data-fr="Panier">سلة الطلب</h3><button id="cartClose" aria-label="إغلاق">✕</button></div>
   <div class="cart-items" id="cartItems"></div>
   <button class="btn btn-wa" id="cartSend" data-ar="إرسال الطلب عبر WhatsApp" data-fr="Envoyer via WhatsApp">إرسال الطلب عبر WhatsApp</button>
 </div>
 <div class="cart-overlay" id="cartOverlay"></div>
+
+<!-- Product Modal -->
+<div class="modal" id="productModal">
+  <div class="modal-box">
+    <button class="modal-close" id="modalClose" aria-label="إغلاق">✕</button>
+    <div class="modal-img" id="modalImg">🔧</div>
+    <h3 id="modalName"></h3>
+    <div class="modal-meta" id="modalMeta"></div>
+    <p class="modal-desc" id="modalDesc"></p>
+    <div class="modal-actions">
+      <button class="btn" id="modalAdd" style="background:var(--orange)">أضف للسلة</button>
+      <button class="btn btn-wa" id="modalWa" style="background:var(--green)">WhatsApp</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modalOverlay"></div>
 
 <!-- Floating WhatsApp -->
 <a href="#" id="floatWa" class="float-wa" title="WhatsApp">💬</a>
