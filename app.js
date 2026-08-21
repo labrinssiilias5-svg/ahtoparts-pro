@@ -167,15 +167,13 @@ function toggleLang() {
 }
 function applyLang() {
   document.documentElement.lang = lang;
-  document.documentElement.dir = "rtl";
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   document.querySelectorAll("[data-ar]").forEach(el => {
     el.textContent = lang === "ar" ? el.dataset.ar : (el.dataset.fr || el.dataset.ar);
   });
   document.querySelectorAll("[data-ar-ph]").forEach(el => {
     el.placeholder = lang === "ar" ? el.dataset.arPh : (el.dataset.frPh || el.dataset.arPh);
   });
-  document.documentElement.dir = lang === "ar" ? "rtl" : "rtl"; // keep RTL for Arabic/French
-  if (document.getElementById("quickSearch").value === "") {} // keep
 }
 
 document.addEventListener("DOMContentLoaded", init);
