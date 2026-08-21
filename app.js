@@ -1,0 +1,181 @@
+// ===== AutoParts Pro — App Logic =====
+let cart = [];
+let lang = "ar";
+let currentVehicle = null;
+
+// ---- Init ----
+function init() {
+  // Populate selects
+  fillSelect("fBrand", BRANDS);
+  fillSelect("fYear", YEARS.map(String));
+  fillSelect("fEngine", ENGINES);
+  // Brand change -> models
+  document.getElementById("fBrand").addEventListener("change", e => {
+    const b = e.target.value;
+    fillSelect("fModel", b ? MODELS[b] || [] : []);
+  });
+  // Buttons
+  document.getElementById("findBtn").addEventListener("click", findParts);
+  document.getElementById("quickSearchBtn").addEventListener("click", quickSearch);
+  document.getElementById("quickSearch").addEventListener("keyup", e => { if (e.key === "Enter") quickSearch(); });
+  document.getElementById("langBtn").addEventListener("click", toggleLang);
+  document.getElementById("cartBtn").addEventListener("click", openCart);
+  document.getElementById("cartClose").addEventListener("click", closeCart);
+  document.getElementById("cartOverlay").addEventListener("click", closeCart);
+  document.getElementById("cartSend").addEventListener("click", sendCartWA);
+  document.getElementById("menuToggle").addEventListener("click", () => document.getElementById("nav").classList.toggle("open"));
+  // Store info
+  document.getElementById("storeAddress").textContent = STORE.address;
+  document.getElementById("storeHours").textContent = STORE.hours;
+  const wa = document.getElementById("storeWa");
+  wa.href = "https://wa.me/" + STORE.wa.replace(/\D/g, "");
+  wa.textContent = STORE.wa;
+  document.getElementById("storeEmail").href = "mailto:" + STORE.email;
+  document.getElementById("storeEmail").textContent = STORE.email;
+  document.getElementById("floatWa").href = "https://wa.me/" + STORE.wa.replace(/\D/g, "");
+  // Render
+  renderProducts(PRODUCTS);
+  renderReviews();
+  renderFAQ();
+  applyLang();
+}
+
+function fillSelect(id, arr) {
+  const sel = document.getElementById(id);
+  arr.forEach(v => { const o = document.createElement("option"); o.value = v; o.textContent = v; sel.appendChild(o); });
+}
+
+// ---- Finder ----
+function findParts() {
+  const b = document.getElementById("fBrand").value;
+  const m = document.getElementById("fModel").value;
+  const y = document.getElementById("fYear").value;
+  const e = document.getElementById("fEngine").value;
+  if (!b || !m) { alert(lang === "ar" ? "اختر الماركة والموديل" : "Choisissez marque et modèle"); return; }
+  currentVehicle = `${b} ${m} ${y} ${e}`.trim();
+  const matched = PRODUCTS.filter(p => p.compat.some(c => c.includes(b) || c.includes(m) || c.includes("جميع")));
+  const list = matched.length ? matched : PRODUCTS.slice(0, 4);
+  renderProducts(list);
+  document.getElementById("finderNote").textContent = (lang === "ar" ? "قطع متوافقة مع: " : "Pièces pour: ") + currentVehicle;
+  document.getElementById("products").scrollIntoView({ behavior: "smooth" });
+}
+
+// ---- Quick Search ----
+function quickSearch() {
+  const q = document.getElementById("quickSearch").value.trim().toLowerCase();
+  if (!q) { renderProducts(PRODUCTS); return; }
+  const res = PRODUCTS.filter(p =>
+    p.name.toLowerCase().includes(q) || p.ref.toLowerCase().includes(q) ||
+    (p.fr && p.fr.toLowerCase().includes(q))
+  );
+  renderProducts(res.length ? res : PRODUCTS);
+  document.getElementById("products").scrollIntoView({ behavior: "smooth" });
+}
+
+// ---- Render Products ----
+function renderProducts(list) {
+  const grid = document.getElementById("productsGrid");
+  grid.innerHTML = "";
+  list.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="card-img">🔧</div>
+      <div class="card-body">
+        <h3>${p.name}</h3>
+        <div class="card-meta">${lang === "ar" ? "المرجع" : "Réf"}: <span class="card-ref">${p.ref}</span></div>
+        <div class="card-meta">${lang === "ar" ? "الماركة" : "Marque"}: ${p.brand}</div>
+        <div class="card-meta">${lang === "ar" ? "متوافق مع" : "Compatible"}: ${p.compat.join("، ")}</div>
+        <div class="card-price">${p.price}</div>
+        <button class="card-btn" onclick="askWA('${p.id}')">${lang === "ar" ? "استفسر عبر WhatsApp" : "Demander via WhatsApp"}</button>
+        <button class="card-btn" style="background:#ff6b00" onclick="addToCart('${p.id}')">${lang === "ar" ? "أضف للسلة" : "Ajouter au panier"}</button>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+// ---- WhatsApp from product ----
+function askWA(id) {
+  const p = PRODUCTS.find(x => x.id === id);
+  let msg = `مرحباً، أرغب في الاستفسار عن:\nالقطعة: ${p.name}\nالمرجع: ${p.ref}`;
+  if (currentVehicle) msg += `\nالسيارة: ${currentVehicle}`;
+  msg += `\nالماركة: ${p.brand}`;
+  window.open("https://wa.me/" + STORE.wa.replace(/\D/g, "") + "?text=" + encodeURIComponent(msg), "_blank");
+}
+
+// ---- Cart ----
+function addToCart(id) {
+  const p = PRODUCTS.find(x => x.id === id);
+  cart.push(p);
+  updateCartCount();
+  alert(lang === "ar" ? "تمت الإضافة للسلة" : "Ajouté au panier");
+}
+function updateCartCount() { document.getElementById("cartCount").textContent = cart.length; }
+function openCart() {
+  const box = document.getElementById("cartItems");
+  box.innerHTML = "";
+  if (!cart.length) { box.innerHTML = "<p style='color:#999'>السلة فارغة</p>"; }
+  cart.forEach((p, i) => {
+    const d = document.createElement("div");
+    d.className = "cart-item";
+    d.innerHTML = `<span>${p.name}<br><small>${p.ref}</small></span><button onclick="removeCart(${i})">✕</button>`;
+    box.appendChild(d);
+  });
+  document.getElementById("cartSidebar").classList.add("open");
+  document.getElementById("cartOverlay").classList.add("open");
+}
+function removeCart(i) { cart.splice(i, 1); updateCartCount(); openCart(); }
+function closeCart() {
+  document.getElementById("cartSidebar").classList.remove("open");
+  document.getElementById("cartOverlay").classList.remove("open");
+}
+function sendCartWA() {
+  if (!cart.length) { alert(lang === "ar" ? "السلة فارغة" : "Panier vide"); return; }
+  let msg = lang === "ar" ? "طلب قطع غيار:\n" : "Demande de pièces:\n";
+  cart.forEach(p => { msg += `- ${p.name} (${p.ref}) - ${p.price}\n`; });
+  if (currentVehicle) msg += `\nالسيارة: ${currentVehicle}`;
+  window.open("https://wa.me/" + STORE.wa.replace(/\D/g, "") + "?text=" + encodeURIComponent(msg), "_blank");
+}
+
+// ---- Reviews & FAQ ----
+function renderReviews() {
+  const g = document.getElementById("reviewsGrid");
+  REVIEWS.forEach(r => {
+    const s = "★".repeat(r.stars) + "☆".repeat(5 - r.stars);
+    const d = document.createElement("div");
+    d.className = "review-card";
+    d.innerHTML = `<div class="review-stars">${s}</div><div class="review-name">${r.name}</div><div class="review-text">${r.text}</div>`;
+    g.appendChild(d);
+  });
+}
+function renderFAQ() {
+  const l = document.getElementById("faqList");
+  FAQ.forEach(f => {
+    const d = document.createElement("div");
+    d.className = "faq-item";
+    d.innerHTML = `<div class="faq-q">${f.q} <span>+</span></div><div class="faq-a">${f.a}</div>`;
+    d.querySelector(".faq-q").addEventListener("click", () => d.classList.toggle("open"));
+    l.appendChild(d);
+  });
+}
+
+// ---- Language ----
+function toggleLang() {
+  lang = lang === "ar" ? "fr" : "ar";
+  document.getElementById("langBtn").textContent = lang === "ar" ? "FR" : "AR";
+  applyLang();
+}
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = "rtl";
+  document.querySelectorAll("[data-ar]").forEach(el => {
+    el.textContent = lang === "ar" ? el.dataset.ar : (el.dataset.fr || el.dataset.ar);
+  });
+  document.querySelectorAll("[data-ar-ph]").forEach(el => {
+    el.placeholder = lang === "ar" ? el.dataset.arPh : (el.dataset.frPh || el.dataset.arPh);
+  });
+  document.documentElement.dir = lang === "ar" ? "rtl" : "rtl"; // keep RTL for Arabic/French
+  if (document.getElementById("quickSearch").value === "") {} // keep
+}
+
+document.addEventListener("DOMContentLoaded", init);
